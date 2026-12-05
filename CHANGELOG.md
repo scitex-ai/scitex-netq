@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to `scitex-netq` are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-05
+
+### Added
+- Management server (`create_app`, `scitex-netq start-server`): shared-token
+  login, WebSocket signaling for two-peer sessions, live session list with
+  peer IPs, result intake, judgement, SQLite storage and attribute search.
+- Measurement page: WebRTC DataChannel probes (unordered, no retransmit) with
+  echo-based RTT, plus a reliable-channel throughput burst; records the
+  selected ICE candidate-pair type per window.
+- Metrics: latency (RTT median / 2), jitter (RFC 3550 estimator on the RTT
+  series), round-trip loss rate, throughput.
+- Pluggable `Profile` (thresholds, attribute labels, STUN servers) with a
+  neutral default; `scitex-netq show-profile`.
+- `scitex-netq list-measurements`, `list-python-apis`, `skills list|get`.
+- Example `examples/01_two_local_peers.py`.

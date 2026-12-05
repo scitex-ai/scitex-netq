@@ -1,0 +1,23 @@
+---
+description: |
+  [TOPIC] CLI Reference
+  [DETAILS] scitex-netq CLI subcommands — start-server, list-measurements, show-profile, list-python-apis, skills list/get.
+tags: [scitex-netq-cli-reference]
+---
+
+# CLI Reference
+
+```bash
+scitex-netq --help
+```
+
+| Command | Purpose |
+|---|---|
+| `scitex-netq start-server [--host H] [--port P] [--db FILE] [--profile module:attr] [--token T] [--trust-proxy] [--dry-run]` | Run the management server |
+| `scitex-netq list-measurements --db FILE [--session S] [--user U] [--site S] [--device D] [--condition C] [--level L] [--since T] [--until T] [--limit N] [--json]` | Search stored windows, newest first |
+| `scitex-netq show-profile [--profile module:attr] [--json]` | Print thresholds, labels, STUN servers |
+| `scitex-netq list-python-apis [-v\|-vv] [--json]` | List the public Python API |
+| `scitex-netq skills list [--json]` / `scitex-netq skills get NAME` | Bundled skill pages |
+
+`python -m scitex_netq ...` is equivalent. No MCP server and no shell
+completion command are shipped yet.

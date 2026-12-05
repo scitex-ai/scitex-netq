@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>netq management</title>
+<style>body{font-family:system-ui,sans-serif;margin:12px}table{border-collapse:collapse;font-size:12px}
+td,th{border:1px solid #ccc;padding:2px 6px}input{width:8em}</style></head><body>
+<h3>Network quality — management <small id="profile"></small></h3>
+<h4>Live sessions</h4><pre id="live">…</pre>
+<h4>Join a session</h4>
+<form action="/measure" method="get">
+session <input name="session" value="s1"> <span class="l" data-k="user">user</span> <input name="user">
+<span class="l" data-k="site">site</span> <input name="site"> <span class="l" data-k="device">device</span> <input name="device">
+<span class="l" data-k="condition">condition</span> <input name="condition"> <button>join</button></form>
+<h4>Search</h4>
+<form id="q">session <input name="session"> <span class="l" data-k="user">user</span> <input name="user">
+<span class="l" data-k="site">site</span> <input name="site"> <span class="l" data-k="device">device</span> <input name="device">
+<span class="l" data-k="condition">condition</span> <input name="condition"> level <input name="level"> <button>search</button></form>
+<table id="t"></table>
+<script>
+const cols=["id","session","ts","user","site","device","condition","latency_ms","jitter_ms","loss_rate","throughput_mbps","ice_local_type","ice_remote_type","level"];
+let labels={};
+const esc=(v)=>String(v??"").replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function config(){const c=await (await fetch("/api/config")).json();labels=c.attr_labels||{};
+document.getElementById("profile").textContent=`(${c.profile}, judge ${c.judge_version})`;
+document.querySelectorAll(".l").forEach((e)=>{e.textContent=labels[e.dataset.k]||e.dataset.k;});}
+async function live(){const r=await (await fetch("/api/sessions")).json();document.getElementById("live").textContent=JSON.stringify(r,null,1);}
+async function search(e){e&&e.preventDefault();const p=new URLSearchParams(new FormData(document.getElementById("q")));
+const rows=await (await fetch("/api/measurements?"+p)).json();
+document.getElementById("t").innerHTML="<tr>"+cols.map(c=>`<th>${esc(labels[c]||c)}</th>`).join("")+"</tr>"+rows.map(r=>"<tr>"+cols.map(c=>{let v=r[c];
+if(c==="ts")v=new Date(v*1000).toLocaleString();else if(typeof v==="number"&&!Number.isInteger(v))v=v.toFixed(3);return `<td>${esc(v)}</td>`}).join("")+"</tr>").join("");}
+document.getElementById("q").onsubmit=search;config().then(search);live();setInterval(live,3000);
+</script></body></html>

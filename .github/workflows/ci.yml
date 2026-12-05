@@ -1,0 +1,25 @@
+name: ci
+
+# Thin caller of the org-level reusable SciTeX workflows (same shape as the
+# sibling scitex-* repositories). Runner selection is the Actions Variable
+# CI_RUNS_ON, resolved by the called workflows.
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pytest-matrix:
+    uses: scitex-ai/.github/.github/workflows/pytest-matrix.yml@main
+    secrets: inherit
+
+  import-smoke:
+    uses: scitex-ai/.github/.github/workflows/import-smoke.yml@main
+    secrets: inherit

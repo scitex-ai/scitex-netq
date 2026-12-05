@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>netq measure</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:12px;max-width:640px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{border:1px solid #ccc;border-radius:8px;padding:8px}.big{font-size:1.6em;font-weight:600}
+.lv{font-size:2.4em;font-weight:700;padding:4px 16px;border-radius:8px;display:inline-block;background:#eee}
+pre{font-size:11px;background:#f6f6f6;padding:6px;max-height:200px;overflow:auto}
+small{color:#666}
+</style></head><body>
+<h3>Network quality</h3>
+<div>session <b id="sess"></b> · role <b id="role">-</b> · pc <b id="pcstate">-</b></div>
+<div><small>my IP (seen by server): <span id="myip">-</span> · peer: <span id="peerip">waiting…</span></small></div>
+<p>level: <span id="level" class="lv">–</span> <small>windows: <span id="n">0</span></small></p>
+<div class="grid">
+<div class="card">latency, one-way est. (ms)<div class="big" id="lat">–</div></div>
+<div class="card">jitter (ms)<div class="big" id="jit">–</div></div>
+<div class="card">loss, round trip (%)<div class="big" id="loss">–</div></div>
+<div class="card">throughput (Mbps)<div class="big" id="tput">–</div></div>
+</div>
+<p><small>ICE pair: <span id="ice">–</span></small></p>
+<pre id="log"></pre>
+<script src="/static/measure.js"></script>
+</body></html>
