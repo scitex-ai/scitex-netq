@@ -64,19 +64,46 @@ def test_list_python_apis_names_create_app():
     assert "create_app" in out.splitlines()
 
 
-def test_skills_list_includes_the_index_page():
+def test_mcp_list_tools_json_reports_no_tools():
+    # Arrange
+    args = ["mcp", "list-tools", "--json"]
+    # Act
+    out = CliRunner().invoke(main, args).output
+    # Assert
+    assert json.loads(out) == []
+
+
+def test_root_json_lists_the_start_server_command():
+    # Arrange
+    args = ["--json"]
+    # Act
+    out = CliRunner().invoke(main, args).output
+    # Assert
+    assert "start-server" in [c["command"] for c in json.loads(out)["commands"]]
+
+
+def test_help_recursive_includes_nested_command_help():
+    # Arrange
+    args = ["--help-recursive"]
+    # Act
+    out = CliRunner().invoke(main, args).output
+    # Assert
+    assert "=== scitex-netq mcp list-tools ===" in out
+
+
+def test_root_help_opens_with_name_and_version():
+    # Arrange
+    args = ["--help"]
+    # Act
+    out = CliRunner().invoke(main, args).output
+    # Assert
+    assert "scitex-netq (v" in out
+
+
+def test_skills_list_names_the_quick_start_leaf():
     # Arrange
     args = ["skills", "list", "--json"]
     # Act
     out = CliRunner().invoke(main, args).output
     # Assert
-    assert "SKILL.md" in json.loads(out)
-
-
-def test_skills_get_rejects_unknown_page():
-    # Arrange
-    args = ["skills", "get", "nope.md"]
-    # Act
-    result = CliRunner().invoke(main, args)
-    # Assert
-    assert result.exit_code != 0
+    assert "02_quick-start" in [s["name"] for s in json.loads(out)["scitex-netq"]]

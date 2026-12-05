@@ -70,7 +70,8 @@ uv pip install scitex-netq
 uv pip install -e "~/proj/scitex-netq[dev]"
 ```
 
-Python 3.10+. Runtime dependencies: FastAPI, uvicorn, click. Browsers: any
+Python 3.10+. Runtime dependencies: FastAPI, uvicorn, click, and scitex-dev
+(shared CLI helpers: `skills`, shell completion). Browsers: any
 with WebRTC DataChannels (current Chrome, Edge, Firefox, Safari).
 
 ## How it works
@@ -156,7 +157,9 @@ in a window (for example throughput when no burst ran) is not judged.
    | `list-measurements` | Search stored windows by `--session --user --site --device --condition --level --since --until`; `--json` |
    | `show-profile` | Print thresholds, labels and STUN servers of a profile; `--json` |
    | `list-python-apis` | List the public Python API (`-v`, `-vv`, `--json`) |
-   | `skills list` / `skills get NAME` | Bundled agent-facing documentation |
+   | `skills list` / `skills get NAME` / `skills install` | Bundled agent-facing documentation |
+   | `mcp list-tools` | Reports that no MCP tools are shipped |
+   | `install-shell-completion` / `print-shell-completion` | TAB completion |
 
 3. **HTTP** (token via `?token=` or the login cookie)
 

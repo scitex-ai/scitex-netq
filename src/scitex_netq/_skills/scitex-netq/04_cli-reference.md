@@ -17,7 +17,11 @@ scitex-netq --help
 | `scitex-netq list-measurements --db FILE [--session S] [--user U] [--site S] [--device D] [--condition C] [--level L] [--since T] [--until T] [--limit N] [--json]` | Search stored windows, newest first |
 | `scitex-netq show-profile [--profile module:attr] [--json]` | Print thresholds, labels, STUN servers |
 | `scitex-netq list-python-apis [-v\|-vv] [--json]` | List the public Python API |
-| `scitex-netq skills list [--json]` / `scitex-netq skills get NAME` | Bundled skill pages |
+| `scitex-netq skills list [--json]` / `skills get NAME` / `skills install` | Bundled skill pages (scitex-dev helper) |
+| `scitex-netq install-shell-completion` / `print-shell-completion` | TAB completion (scitex-dev helper) |
 
-`python -m scitex_netq ...` is equivalent. No MCP server and no shell
-completion command are shipped yet.
+| `scitex-netq mcp list-tools [--json]` | Reports that no MCP tools are shipped |
+| `scitex-netq --help-recursive` / `scitex-netq --json` | Help for every command / command list as JSON |
+
+`python -m scitex_netq ...` is equivalent. No MCP server is shipped and no
+config file is read.
