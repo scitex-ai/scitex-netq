@@ -33,24 +33,30 @@ def test_module_attr_spec_loads_that_profile():
 def test_spec_without_colon_is_rejected():
     # Arrange
     spec = "no_colon_here"
-    # Act / Assert
-    with pytest.raises(ValueError, match="module:attr"):
+    # Act
+    ctx = pytest.raises(ValueError, match="module:attr")
+    # Assert
+    with ctx:
         load_profile(spec)
 
 
 def test_spec_pointing_at_non_profile_is_rejected():
     # Arrange
     spec = f"{__name__}:NOT_A_PROFILE"
-    # Act / Assert
-    with pytest.raises(TypeError, match="Profile"):
+    # Act
+    ctx = pytest.raises(TypeError, match="Profile")
+    # Assert
+    with ctx:
         load_profile(spec)
 
 
 def test_unknown_attribute_key_is_rejected():
     # Arrange
     labels = {"operator": "Operator"}
-    # Act / Assert
-    with pytest.raises(ValueError, match="operator"):
+    # Act
+    ctx = pytest.raises(ValueError, match="operator")
+    # Assert
+    with ctx:
         Profile(attr_labels=labels)
 
 

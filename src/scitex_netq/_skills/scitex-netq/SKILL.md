@@ -29,6 +29,7 @@ before quoting a number.
 - [02_quick-start.md](02_quick-start.md) — two local browser peers in one minute
 - [03_python-api.md](03_python-api.md) — `create_app`, `summarize_window`, `Judge`, `Profile`, `Store`
 - [04_cli-reference.md](04_cli-reference.md) — `start-server`, `list-measurements`, `show-profile`
+- [06_http-api.md](06_http-api.md) — routes, signaling messages, report body
 
 ### Workflows (10–19)
 - [10_measurement-method-and-limitations.md](10_measurement-method-and-limitations.md) — what each number means and when it is wrong

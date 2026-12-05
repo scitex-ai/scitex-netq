@@ -9,6 +9,15 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [0.1.0] - 2026-12-05
 
+### Changed (before first release, to pass the ecosystem quality audit)
+- CLI: root help opens with name and version and states that no config
+  file is read; `--help-recursive` and `--json` on the root; `-y/--yes` on
+  `start-server`; `mcp list-tools` (reports zero tools); `skills` group and
+  shell-completion commands now come from `scitex-dev`, which is a new
+  runtime dependency.
+- `__version__` is read from the installed distribution metadata.
+- Wheel target declares the in-wheel Sphinx bundle path.
+
 ### Added
 - Management server (`create_app`, `scitex-netq start-server`): shared-token
   login, WebSocket signaling for two-peer sessions, live session list with

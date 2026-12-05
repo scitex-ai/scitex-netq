@@ -37,16 +37,20 @@ def test_store_search_filters_by_time_range(store):
 def test_store_search_rejects_non_searchable_column(store):
     # Arrange
     bad = {"reason": "x"}
-    # Act / Assert
-    with pytest.raises(ValueError, match="not searchable"):
+    # Act
+    ctx = pytest.raises(ValueError, match="not searchable")
+    # Assert
+    with ctx:
         store.search(**bad)
 
 
 def test_store_rejects_unknown_measurement_column(store):
     # Arrange
     row = {"session": "s1", "ts": 9.0, "no_such_column": 1}
-    # Act / Assert
-    with pytest.raises(ValueError, match="no_such_column"):
+    # Act
+    ctx = pytest.raises(ValueError, match="no_such_column")
+    # Assert
+    with ctx:
         store.add_measurement(row)
 
 

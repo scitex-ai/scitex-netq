@@ -9,8 +9,15 @@ tags: [scitex-netq-python-api]
 
 ```python
 from scitex_netq import (
-    create_app, summarize_window, rfc3550_jitter,
-    Judge, Level, Profile, load_profile, DEFAULT_PROFILE, Store,
+    create_app,
+    summarize_window,
+    rfc3550_jitter,
+    Judge,
+    Level,
+    Profile,
+    load_profile,
+    DEFAULT_PROFILE,
+    Store,
 )
 ```
 
@@ -22,6 +29,7 @@ reverse proxy you control.
 
 ```python
 import uvicorn
+
 uvicorn.run(create_app("netq.sqlite3", token="change-me"), port=8765)
 ```
 
@@ -33,7 +41,7 @@ echo never returned. Returns `probes_sent`, `probes_recv`, `loss_rate`,
 `throughput_mbps`, `probes_burst`, `probes_burst_lost`.
 
 ```python
-summarize_window([(20.0, 0)] * 95 + [(-1, 0)] * 5)["loss_rate"]   # 0.05
+summarize_window([(20.0, 0)] * 95 + [(-1, 0)] * 5)["loss_rate"]  # 0.05
 ```
 
 ## rfc3550_jitter(values) -> float | None

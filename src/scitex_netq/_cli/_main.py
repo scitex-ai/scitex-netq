@@ -5,7 +5,6 @@ from __future__ import annotations
 import inspect
 import json
 import os
-from pathlib import Path
 
 import click
 
@@ -14,22 +13,72 @@ from scitex_netq._profile import load_profile
 from scitex_netq._store import Store
 
 ENV_TOKEN = "SCITEX_NETQ_TOKEN"
-SKILLS_DIR = Path(scitex_netq.__file__).parent / "_skills" / "scitex-netq"
 
 
-@click.group(context_settings={"help_option_names": ["-h", "--help"]})
+ROOT_HELP = f"""scitex-netq (v{scitex_netq.__version__}) — browser-to-browser (WebRTC) network quality measurement.
+
+\b
+Config: none. No config.yaml is read (neither $SCITEX_NETQ_CONFIG nor
+~/.scitex/netq/config.yaml); every setting is a command option, plus
+${ENV_TOKEN} for the access token. Thresholds and labels come from
+--profile module:attr.
+
+\b
+Examples:
+  scitex-netq start-server --db netq.sqlite3 --token s3cret
+  scitex-netq list-measurements --db netq.sqlite3 --level NG
+  scitex-netq show-profile --json
+"""
+
+
+def _walk(group: click.Group, ctx: click.Context, path: tuple = ()):
+    """Yield (path, command, context) for the group and all its subcommands."""
+    yield path, group, ctx
+    for name in group.list_commands(ctx):
+        cmd = group.get_command(ctx, name)
+        sub = click.Context(cmd, info_name=name, parent=ctx)
+        if isinstance(cmd, click.Group):
+            yield from _walk(cmd, sub, path + (name,))
+        else:
+            yield path + (name,), cmd, sub
+
+
+@click.group(
+    help=ROOT_HELP,
+    context_settings={"help_option_names": ["-h", "--help"]},
+    invoke_without_command=True,
+)
 @click.version_option(
     scitex_netq.__version__, "-V", "--version", prog_name="scitex-netq"
 )
-def cli():
-    """Browser-to-browser (WebRTC) network quality measurement.
-
-    \b
-    Examples:
-      scitex-netq start-server --db netq.sqlite3 --token s3cret
-      scitex-netq list-measurements --db netq.sqlite3 --level NG
-      scitex-netq show-profile --json
-    """
+@click.option("--help-recursive", is_flag=True, help="Show help for all commands.")
+@click.option("--json", "as_json", is_flag=True, help="List the commands as JSON.")
+@click.pass_context
+def cli(ctx, help_recursive, as_json):
+    if help_recursive:
+        for path, cmd, sub in _walk(cli, ctx):
+            click.echo(f"\n=== scitex-netq {' '.join(path)} ===".rstrip(" ") + "\n")
+            click.echo(cmd.get_help(sub))
+        ctx.exit(0)
+    if ctx.invoked_subcommand is None:
+        if as_json:
+            cmds = [
+                {"command": " ".join(p), "help": (c.get_short_help_str(200))}
+                for p, c, _ in _walk(cli, ctx)
+                if p and not isinstance(c, click.Group)
+            ]
+            click.echo(
+                json.dumps(
+                    {
+                        "name": "scitex-netq",
+                        "version": scitex_netq.__version__,
+                        "commands": cmds,
+                    },
+                    indent=2,
+                )
+            )
+        else:
+            click.echo(ctx.get_help())
 
 
 @cli.command("start-server")
@@ -48,7 +97,13 @@ def cli():
     help="Read client IPs from CF-Connecting-IP / X-Forwarded-For (reverse proxy only).",
 )
 @click.option("--dry-run", is_flag=True, help="Print the launch plan and exit.")
-def start_server(host, port, db, profile, token, trust_proxy, dry_run):
+@click.option(
+    "-y",
+    "--yes",
+    is_flag=True,
+    help="Accepted for convention; starting the server never prompts.",
+)
+def start_server(host, port, db, profile, token, trust_proxy, dry_run, yes):
     """Start the management server (signaling, judgement, storage, search).
 
     \b
@@ -176,34 +231,32 @@ def list_python_apis(verbose, as_json):
             click.echo(f"    {it['doc']}")
 
 
-@cli.group("skills")
-def skills():
-    """Bundled agent-facing skill pages."""
+@cli.group("mcp")
+def mcp():
+    """MCP integration (this package ships no MCP server)."""
 
 
-@skills.command("list")
+@mcp.command("list-tools")
+@click.option("-v", "--verbose", count=True, help="Accepted for convention.")
 @click.option("--json", "as_json", is_flag=True, help="Output as JSON.")
-def skills_list(as_json):
-    """List the bundled skill pages.
+def mcp_list_tools(verbose, as_json):
+    """List MCP tools; this package currently exposes none.
 
     \b
     Example:
-      scitex-netq skills list
+      scitex-netq mcp list-tools --json
     """
-    names = sorted(p.name for p in SKILLS_DIR.glob("*.md"))
-    click.echo(json.dumps(names) if as_json else "\n".join(names))
+    click.echo(
+        "[]" if as_json else "scitex-netq MCP: 0 tools (Python/CLI/HTTP package)"
+    )
 
 
-@skills.command("get")
-@click.argument("name")
-def skills_get(name):
-    """Print one skill page.
+# Ecosystem-standard introspection commands (same wiring as the sibling
+# scitex-* packages): `skills list|get|install` and shell completion.
+from scitex_dev.cli import (  # noqa: E402
+    attach_shell_completion,
+    skills_click_group,
+)
 
-    \b
-    Example:
-      scitex-netq skills get SKILL.md
-    """
-    p = (SKILLS_DIR / name).resolve()
-    if p.parent != SKILLS_DIR.resolve() or not p.is_file():
-        raise click.ClickException(f"no such skill page: {name}")
-    click.echo(p.read_text(encoding="utf-8"))
+cli.add_command(skills_click_group(package="scitex-netq"))
+attach_shell_completion(cli, prog_name="scitex-netq")
