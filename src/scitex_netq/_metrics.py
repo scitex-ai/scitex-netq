@@ -15,8 +15,8 @@ from collections.abc import Iterable, Sequence
 def rfc3550_jitter(values: Sequence[float]) -> float | None:
     """RFC 3550 interarrival-jitter estimator applied to a delay series.
 
-    J_i = J_{i-1} + (|D_i| - J_{i-1}) / 16, with D_i = v_i - v_{i-1}.
-    The estimator is seeded with the mean |D| of the first 16 differences so a
+    ``J_i = J_{i-1} + (abs(D_i) - J_{i-1}) / 16``, with ``D_i = v_i - v_{i-1}``.
+    The estimator is seeded with the mean ``abs(D)`` of the first 16 differences so a
     single short window is not biased towards zero. The window value is the
     time-average of the running J (the instantaneous J is an EWMA over ~16
     packets and too noisy to summarize a whole window).

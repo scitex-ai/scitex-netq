@@ -1,14 +1,14 @@
 ---
 description: |
   [TOPIC] Installation
-  [DETAILS] Install scitex-netq from GitHub (not on PyPI yet); verify with `scitex-netq --version`.
+  [DETAILS] `pip install scitex-netq`; verify with `scitex-netq --version`.
 tags: [scitex-netq-installation]
 ---
 
 # Installation
 
 ```bash
-pip install "git+https://github.com/scitex-ai/scitex-netq"
+pip install scitex-netq
 scitex-netq --version
 python -c "import scitex_netq; print(scitex_netq.__version__)"
 ```

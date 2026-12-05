@@ -13,10 +13,14 @@ dist/
 .pytest_cache/
 .coverage
 .coverage.*
+coverage.xml
 tests/coverage/
 tests/results/
 tests/logs/
 .ruff_cache/
+
+# Sphinx local build output
+docs/sphinx/_build/
 
 # Runtime data
 *.sqlite3
@@ -30,3 +34,4 @@ CLAUDE.md
 .old/
 GITIGNORED/
 .worktrees/
+node_modules/

@@ -1,31 +1,41 @@
 # SciTeX NetQ (<code>scitex-netq</code>)
 
+<p align="center">
+  <a href="https://scitex.ai">
+    <img src="docs/scitex-logo-blue-cropped.png" alt="SciTeX" width="400">
+  </a>
+</p>
+
 <p align="center"><b>Browser-to-browser network quality measurement over WebRTC DataChannels — latency, jitter, loss, throughput, automatic judgement and searchable storage.</b></p>
 
 <p align="center">
-  <a href="https://www.gnu.org/licenses/agpl-3.0"><img src="https://img.shields.io/badge/license-AGPL_v3-blue.svg" alt="License: AGPL v3"></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/status-alpha-orange.svg" alt="Status: alpha">
+  <a href="https://scitex-netq.readthedocs.io/">Full Documentation</a> · <code>uv pip install scitex-netq</code>
 </p>
 
-Two people open a web page. Their browsers connect to each other directly
-(peer-to-peer) and keep measuring the path between them. A small server only
-introduces the two browsers, receives the raw samples, computes the metrics,
-judges each window against thresholds you choose, and stores the result.
-Nothing is installed on the measuring devices.
+<!-- scitex-badges:start -->
+<p align="center">
+  <a href="https://pypi.org/project/scitex-netq/"><img src="https://img.shields.io/pypi/v/scitex-netq?label=pypi" alt="pypi"></a>
+  <a href="https://pypi.org/project/scitex-netq/"><img src="https://img.shields.io/pypi/pyversions/scitex-netq?label=python" alt="python"></a>
+  <a href="https://scitex-netq.readthedocs.io/en/latest/"><img src="https://img.shields.io/readthedocs/scitex-netq?label=docs" alt="docs"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/scitex-ai/scitex-netq/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-netq/ci.yml?branch=main&label=tests" alt="tests"></a>
+  <a href="https://codecov.io/gh/scitex-ai/scitex-netq"><img src="https://img.shields.io/codecov/c/github/scitex-ai/scitex-netq/main?label=cov" alt="cov"></a>
+</p>
+<!-- scitex-badges:end -->
 
-Part of the [SciTeX](https://scitex.ai) ecosystem. Not on PyPI yet.
+---
 
-## Install
+## Problem and Solution
 
-```bash
-pip install "git+https://github.com/scitex-ai/scitex-netq"
-```
+| # | Problem | Solution |
+|---|---------|----------|
+| 1 | **Measuring a path between two devices needs software on both** — iperf, ping and friends must be installed and reachable. | **Two browser tabs** — the peers open a web page and connect to each other directly (WebRTC); nothing is installed on the measuring devices. |
+| 2 | **Client-side numbers are hard to trust and compare** — each device computes and judges on its own. | **Server-side metrics and judgement** — browsers send raw probe samples; the server computes latency, jitter, loss and throughput and judges each window. |
+| 3 | **Pass/fail criteria differ per deployment** and end up hard-coded. | **Pluggable `Profile`** — thresholds, attribute labels and STUN servers in one object, versioned with every stored result. |
+| 4 | **Results vanish with the browser tab.** | **SQLite storage** searchable by session, user, site, device, condition, level and time. |
 
-Python 3.10+. Runtime dependencies: FastAPI, uvicorn, click. Browsers: any
-with WebRTC DataChannels (current Chrome, Edge, Firefox, Safari).
-
-## Quick start — two local browser peers
+## Quick Start
 
 ```bash
 scitex-netq start-server --port 8765 --db netq.sqlite3
@@ -51,7 +61,19 @@ SCITEX_NETQ_TOKEN=change-me scitex-netq start-server --host 0.0.0.0
 # https://your-host/measure?session=s1&user=alice&site=office&device=laptop&condition=wifi
 ```
 
-## How it measures
+## Installation
+
+```bash
+uv pip install scitex-netq
+
+# Local development
+uv pip install -e "~/proj/scitex-netq[dev]"
+```
+
+Python 3.10+. Runtime dependencies: FastAPI, uvicorn, click. Browsers: any
+with WebRTC DataChannels (current Chrome, Edge, Firefox, Safari).
+
+## How it works
 
 | Metric | Definition |
 | :--- | :--- |
@@ -59,6 +81,8 @@ SCITEX_NETQ_TOKEN=change-me scitex-netq start-server --host 0.0.0.0
 | Jitter | RFC 3550 interarrival-jitter estimator (`J += (|D| - J) / 16`) applied to the RTT series, time-averaged over the window. |
 | Loss | Share of probes whose echo did not return within 2 s. This is **round-trip** loss: a probe lost in either direction counts once. |
 | Throughput | Bytes received during a 1 s burst on a reliable DataChannel, measured at the receiver. |
+
+<sub><b>Table 1.</b> What each stored metric means.</sub>
 
 - **Probes.** The offerer sends a sequenced probe every 20 ms on a DataChannel
   configured `ordered: false, maxRetransmits: 0` (UDP-like). The answerer echoes
@@ -77,9 +101,9 @@ Page parameters (query string of `/measure`): `window` (s, default 5),
 (windows between bursts, default 1; `0` disables throughput), `duration`
 (s, default 0 = until closed).
 
-More detail: [docs/measurement-method.md](docs/measurement-method.md).
+More detail: [docs/sphinx/measurement-method.md](docs/sphinx/measurement-method.md).
 
-## Profiles — your thresholds and labels
+### Profiles — your thresholds and labels
 
 Everything deployment-specific lives in one `Profile` object:
 
@@ -112,37 +136,39 @@ The built-in default profile has three levels (A / B / C, fallback NG) with
 them before drawing conclusions from the level. A metric that was not measured
 in a window (for example throughput when no burst ran) is not judged.
 
-## Interfaces
+## 4 Interfaces
 
-**CLI** (`scitex-netq -h`)
+1. **Python**
 
-| Command | Purpose |
-| :--- | :--- |
-| `start-server` | Run the management server (`--host --port --db --profile --token --trust-proxy --dry-run`) |
-| `list-measurements` | Search stored windows by `--session --user --site --device --condition --level --since --until`; `--json` |
-| `show-profile` | Print thresholds, labels and STUN servers of a profile; `--json` |
-| `list-python-apis` | List the public Python API (`-v`, `-vv`, `--json`) |
-| `skills list` / `skills get NAME` | Bundled agent-facing documentation |
+   ```python
+   from scitex_netq import create_app, summarize_window, Judge, Level, Profile, Store
 
-**Python**
+   app = create_app("netq.sqlite3", token="change-me")          # an ASGI (FastAPI) app
+   m = summarize_window([(20.0, 0)] * 95 + [(-1, 0)] * 5)        # (rtt_ms, during_burst); rtt<0 = lost
+   rows = Store("netq.sqlite3").search(site="office", level="NG")
+   ```
 
-```python
-from scitex_netq import create_app, summarize_window, Judge, Level, Profile, Store
+2. **CLI** (`scitex-netq -h`)
 
-app = create_app("netq.sqlite3", token="change-me")          # an ASGI (FastAPI) app
-m = summarize_window([(20.0, 0)] * 95 + [(-1, 0)] * 5)        # (rtt_ms, during_burst); rtt<0 = lost
-rows = Store("netq.sqlite3").search(site="office", level="NG")
-```
+   | Command | Purpose |
+   | :--- | :--- |
+   | `start-server` | Run the management server (`--host --port --db --profile --token --trust-proxy --dry-run`) |
+   | `list-measurements` | Search stored windows by `--session --user --site --device --condition --level --since --until`; `--json` |
+   | `show-profile` | Print thresholds, labels and STUN servers of a profile; `--json` |
+   | `list-python-apis` | List the public Python API (`-v`, `-vv`, `--json`) |
+   | `skills list` / `skills get NAME` | Bundled agent-facing documentation |
 
-**HTTP** (token via `?token=` or the login cookie)
+3. **HTTP** (token via `?token=` or the login cookie)
 
-| Route | Purpose |
-| :--- | :--- |
-| `GET /`, `GET /measure`, `GET/POST /login` | Management page, measurement page, login |
-| `WS /ws/{session}` | Signaling; relays SDP / ICE between the two peers |
-| `POST /api/report` | One window of raw samples → judged, stored row |
-| `GET /api/measurements` | Attribute / time-range search |
-| `GET /api/sessions`, `GET /api/config`, `GET /healthz` | Live sessions and peer IPs, profile, liveness |
+   | Route | Purpose |
+   | :--- | :--- |
+   | `GET /`, `GET /measure`, `GET/POST /login` | Management page, measurement page, login |
+   | `WS /ws/{session}` | Signaling; relays SDP / ICE between the two peers |
+   | `POST /api/report` | One window of raw samples → judged, stored row |
+   | `GET /api/measurements` | Attribute / time-range search |
+   | `GET /api/sessions`, `GET /api/config`, `GET /healthz` | Live sessions and peer IPs, profile, liveness |
+
+4. **Skills**: packaged under `src/scitex_netq/_skills/scitex-netq/`.
 
 No MCP server is shipped.
 
@@ -173,7 +199,7 @@ Read these before relying on a number.
   per-direction.
 - **No TURN server is included.** If neither peer can reach the other directly
   (for example symmetric NAT on both sides, IPv4 only), ICE fails and nothing
-  is measured. You can add TURN/STUN URLs through `Profile.stun_urls`, but TURN
+  is measured. You can add STUN URLs through `Profile.stun_urls`, but TURN
   credentials are not supported yet. The default profile uses a public STUN
   server (`stun.l.google.com`), which learns the peers' public addresses.
 - **Authentication is a single shared token**, also accepted in the URL (where
@@ -188,23 +214,42 @@ Read these before relying on a number.
   not yet in this repository), and by hand on iOS Safari. Firefox and Android
   are untested. SQLite storage has no retention or export.
 
+## Environment Variables
+
+| Variable | Purpose |
+|---|---|
+| `SCITEX_NETQ_TOKEN` | Shared access token for `scitex-netq start-server` when `--token` is not given. Unset and no `--token` = no authentication. |
+
+<sub><b>Table 2.</b> Environment variables read by the CLI. The library (`create_app`) reads none.</sub>
+
 ## Development
 
 ```bash
-python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest
+uv pip install -e ".[dev]"
+ruff check src tests
+python -m pytest
 ```
 
-## License
+See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), and
+[CLA.md](CLA.md).
 
-[AGPL-3.0-only](LICENSE). Copyright (C) 2026 Yusuke Watanabe / SciTeX Inc.
-Contributions require the [SciTeX CLA](CLA.md).
+## Part of SciTeX
+
+`scitex-netq` is part of [**SciTeX**](https://scitex.ai).
+
+The SciTeX system follows the Four Freedoms for Research below, inspired by [the Free Software Definition](https://www.gnu.org/philosophy/free-sw.en.html):
+
+>Four Freedoms for Research
+>
+>0. The freedom to **run** your research anywhere — your machine, your terms.
+>1. The freedom to **study** how every step works — from raw data to final manuscript.
+>2. The freedom to **redistribute** your workflows, not just your papers.
+>3. The freedom to **modify** any module and share improvements with the community.
+>
+>AGPL-3.0 — because we believe research infrastructure deserves the same freedoms as the software it runs on.
 
 ---
 
-**日本語概要** — 2 台の端末のブラウザ同士を WebRTC で直接つなぎ、遅延・ジッタ・
-パケットロス率・スループットを継続測定するソフトウェアです。管理サーバが接続の仲介、
-指標の計算、しきい値による自動判定、SQLite への蓄積と属性検索を行います。判定基準と
-属性の表示名は `Profile` で差し替えられます。既知の制約は上の「Limitations」を参照
-してください（スループット測定と遅延測定は時間を分けること、iOS Safari はバックグラウンドで
-接続が切れ自動再接続は未実装であること、など）。
+<p align="center">
+  <a href="https://scitex.ai" target="_blank"><img src="docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="40"/></a>
+</p>

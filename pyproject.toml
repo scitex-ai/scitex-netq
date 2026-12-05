@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -7,8 +7,9 @@ name = "scitex-netq"
 version = "0.1.0"
 description = "Browser-to-browser (WebRTC DataChannel) network quality measurement: latency, jitter, loss, throughput, judgement and searchable storage"
 readme = "README.md"
-license = "AGPL-3.0-only"
 requires-python = ">=3.10"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
 authors = [
     { name = "Yusuke Watanabe", email = "ywatanabe@scitex.ai" },
 ]
@@ -25,7 +26,6 @@ keywords = [
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
-    "Intended Audience :: Telecommunications Industry",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
@@ -42,14 +42,29 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "build>=1.2",
     "httpx>=0.27",
     "pytest-cov>=4.0",
     "pytest>=7.0",
     "ruff",
 ]
+docs = [
+    "sphinx>=7.0",
+    "sphinx-rtd-theme>=2.0",
+    "myst-parser>=2.0",
+    "sphinx-copybutton>=0.5",
+    "sphinx-autodoc-typehints>=1.25",
+]
 all = [
     "scitex-netq[dev]",
+    "scitex-netq[docs]",
 ]
+
+[project.urls]
+Homepage = "https://github.com/scitex-ai/scitex-netq"
+Repository = "https://github.com/scitex-ai/scitex-netq"
+Issues = "https://github.com/scitex-ai/scitex-netq/issues"
+Documentation = "https://scitex-netq.readthedocs.io"
 
 [project.scripts]
 scitex-netq = "scitex_netq._cli:main"
@@ -57,12 +72,24 @@ scitex-netq = "scitex_netq._cli:main"
 [project.entry-points."scitex_dev.skills"]
 scitex-netq = "scitex_netq"
 
-[project.urls]
-Homepage = "https://github.com/scitex-ai/scitex-netq"
-Repository = "https://github.com/scitex-ai/scitex-netq"
+[project.entry-points."scitex_dev.docs"]
+scitex-netq = "scitex_netq"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/scitex_netq"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/examples",
+    "/docs",
+    "/README.md",
+    "/LICENSE",
+    "/CLA.md",
+    "/CONTRIBUTING.md",
+    "/CHANGELOG.md",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -79,3 +106,6 @@ ignore = ["E501"]
 [tool.coverage.run]
 source = ["scitex_netq"]
 omit = ["*/tests/*"]
+
+[tool.scitex_dev]
+mcp_parity_exempt = true

@@ -35,5 +35,5 @@ selected ICE candidate-pair type (`host` / `srflx` / `prflx` / `relay`).
 5. The default profile's thresholds are illustrative, not from a standard.
 6. Single shared token, no TLS, no user accounts.
 
-Full text: `docs/measurement-method.md` and the README "Limitations" section
+Full text: `docs/sphinx/measurement-method.md` and the README "Limitations" section
 in the repository.

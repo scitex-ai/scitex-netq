@@ -21,4 +21,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Pluggable `Profile` (thresholds, attribute labels, STUN servers) with a
   neutral default; `scitex-netq show-profile`.
 - `scitex-netq list-measurements`, `list-python-apis`, `skills list|get`.
-- Example `examples/01_two_local_peers.py`.
+- Example `examples/01_two_local_peers.sh`.
+- Release plumbing matching the sibling SciTeX packages: tag-driven
+  `pypi-publish-and-github-release-on-tag.yml` (PyPI trusted publishing,
+  environment `pypi`), `sync-main-to-release-tag-on-push.yml`, canonical
+  `ci.yml`, Sphinx / Read the Docs skeleton under `docs/sphinx/`.
