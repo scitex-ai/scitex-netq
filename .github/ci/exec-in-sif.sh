@@ -18,7 +18,7 @@
 #
 #   * Local compute nodes (scitex-compute-01..04) — NO /data/gpfs at all:
 #     apptainer is the qualified distro package (/usr/bin/apptainer), scratch is
-#     host-local under $HOME/.cache/scitex-ci, and the GPFS bind is OMITTED
+#     job-local in RUNNER_TEMP, and the GPFS bind is OMITTED
 #     (apptainer refuses a bind whose source does not exist, and `mkdir -p` on a
 #     GPFS scratch path would hard-fail here under `set -e`).
 #
@@ -109,11 +109,14 @@ verify_release_pin() {
 verify_release_pin "$SIF" "${SCITEX_CI_SIF_SHA256:?qualified SIF SHA256 required}" "CI SIF"
 verify_release_pin "$APPTAINER" "${APPTAINER_SHA:?qualified Apptainer SHA256 required}" "Apptainer entrypoint"
 
-# Apptainer scratch. On Spartan the GPFS project scratch (shared FS) keeps HOME
-# clean; everywhere else that path does not exist, and `mkdir -p` under it would
-# be a hard failure, so fall back to host-local scratch under $HOME.
+# Bind job-local runner scratch over /tmp so dependency installs and builds
+# inside the SIF do not fill the host's root partition.
 GPFS_PROJECT="/data/gpfs/projects/punim0264"
-if [ -d "$GPFS_PROJECT" ]; then
+SIF_SCRATCH=""
+if [ -n "${RUNNER_TEMP:-}" ]; then
+    SIF_SCRATCH="$(mktemp -d -- "$RUNNER_TEMP/netq-sif.XXXXXXXX")"
+    export APPTAINER_TMPDIR="$SIF_SCRATCH/apptainer"
+elif [ -d "$GPFS_PROJECT" ]; then
     export APPTAINER_TMPDIR="$GPFS_PROJECT/ywatanabe/ci/apptainer-tmp"
 else
     export APPTAINER_TMPDIR="$HOME/.cache/scitex-ci/apptainer-tmp"
@@ -123,11 +126,14 @@ mkdir -p "$APPTAINER_TMPDIR"
 # Build the argv as an ARRAY so the GPFS bind can be dropped cleanly rather than
 # passed as an empty string. --pwd "$PWD" keeps the checkout as cwd.
 APPTAINER_ARGV=(exec --pwd "$PWD")
+if [ -n "$SIF_SCRATCH" ]; then
+    APPTAINER_ARGV+=(--bind "$SIF_SCRATCH:/tmp")
+fi
 if [ -d "$GPFS_PROJECT" ]; then
     APPTAINER_ARGV+=(--bind "$GPFS_PROJECT")
     GPFS_STATE="present (scratch on GPFS, punim0264 bound)"
 else
-    GPFS_STATE="absent (scratch under \$HOME, no GPFS bind)"
+    GPFS_STATE="absent (no GPFS bind)"
 fi
 
 # Echo the resolved plan: when a run fails on an unfamiliar node, the FIRST
