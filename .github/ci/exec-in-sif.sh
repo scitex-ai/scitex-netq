@@ -8,8 +8,7 @@
 # all the SIF plumbing (apptainer resolution, ~-expansion, scratch, binds) in
 # one version-controlled place.
 #
-# HOST-AGNOSTIC. This script is NOT Spartan-only: it auto-adapts to whichever
-# self-hosted runner picks the job up, keyed off what actually exists on the box.
+# Choose the reviewed Apptainer executable for the host that picked up the job.
 #
 #   * Spartan HPC — the GPFS project dir /data/gpfs/projects/punim0264 EXISTS:
 #     apptainer comes from the ~/.env-3.11 shim named by SCITEX_CI_APPTAINER,
@@ -18,7 +17,7 @@
 #     bind the symlink dangles inside the SIF).
 #
 #   * Local compute nodes (scitex-compute-01..04) — NO /data/gpfs at all:
-#     apptainer is the distro package on PATH (/usr/bin/apptainer), scratch is
+#     apptainer is the qualified distro package (/usr/bin/apptainer), scratch is
 #     host-local under $HOME/.cache/scitex-ci, and the GPFS bind is OMITTED
 #     (apptainer refuses a bind whose source does not exist, and `mkdir -p` on a
 #     GPFS scratch path would hard-fail here under `set -e`).
@@ -56,21 +55,31 @@ export PATH="$HOME/.env-3.11/bin:$PATH"
 # the shell, so substitute a leading ~ with $HOME ourselves.
 APPTAINER_VAR="${SCITEX_CI_APPTAINER:-}"
 APPTAINER_VAR="${APPTAINER_VAR/#\~/$HOME}"
+APPTAINER_SHA="${SCITEX_CI_APPTAINER_SHA256:-}"
 SIF="${SCITEX_CI_SIF:?SCITEX_CI_SIF not set (repo Actions Variable)}"
 SIF="${SIF/#\~/$HOME}"
 
-# Apptainer resolution, in order:
-#   1. SCITEX_CI_APPTAINER when it names an executable  (Spartan's shim)
-#   2. `apptainer` on PATH                              (local compute nodes)
-# Only when NEITHER resolves is this an error — and the message names BOTH
-# attempts, because "which one did you even try" is the whole diagnosis.
+# The compute fleet runs distro builds of both Apptainer 1.5.5 and
+# 1.5.3. Their byte pins match the shared Dev/Writer runner records
+# and the compute-02/03 platform measurements. A global digest cannot
+# qualify both builds.
+RUNNER_HOST="$(/usr/bin/hostname -s)"
+case "$RUNNER_HOST" in
+    scitex-compute-01|scitex-compute-02)
+        APPTAINER_VAR=/usr/bin/apptainer
+        APPTAINER_SHA=5dc04ef6490f8349a3b5db2a07a3447ac492320078e14b11eace14caa3230aba
+        ;;
+    scitex-compute-03|scitex-compute-04)
+        APPTAINER_VAR=/usr/bin/apptainer
+        APPTAINER_SHA=7bdb501fdddbb7264b4e4d6038e0ec27201f63e217519e5f7f0db950c9285ddd
+        ;;
+esac
+
+# Require the exact paired path and digest, including on other runners.
 if [ -n "$APPTAINER_VAR" ] && [ -x "$APPTAINER_VAR" ]; then
     APPTAINER="$APPTAINER_VAR"
-    APPTAINER_FROM="SCITEX_CI_APPTAINER"
-elif APPTAINER="$(command -v apptainer 2>/dev/null)"; then
-    APPTAINER_FROM="PATH"
 else
-    echo "::error::no apptainer on this runner. Tried (1) SCITEX_CI_APPTAINER=${SCITEX_CI_APPTAINER:-<unset>} (expanded to '${APPTAINER_VAR:-<empty>}') — not an executable; (2) 'apptainer' on PATH ($PATH) — not found. Install apptainer on this runner, or point SCITEX_CI_APPTAINER at a working shim. Running the job outside the SIF on a bare-runner install is NOT an acceptable fallback."
+    echo "::error::Qualified Apptainer executable missing on $RUNNER_HOST: ${APPTAINER_VAR:-<unset>}"
     exit 1
 fi
 
@@ -98,7 +107,7 @@ verify_release_pin() {
     }
 }
 verify_release_pin "$SIF" "${SCITEX_CI_SIF_SHA256:?qualified SIF SHA256 required}" "CI SIF"
-verify_release_pin "$APPTAINER" "${SCITEX_CI_APPTAINER_SHA256:?qualified apptainer SHA256 required}" "Apptainer entrypoint"
+verify_release_pin "$APPTAINER" "${APPTAINER_SHA:?qualified Apptainer SHA256 required}" "Apptainer entrypoint"
 
 # Apptainer scratch. On Spartan the GPFS project scratch (shared FS) keeps HOME
 # clean; everywhere else that path does not exist, and `mkdir -p` under it would
@@ -123,7 +132,7 @@ fi
 
 # Echo the resolved plan: when a run fails on an unfamiliar node, the FIRST
 # question is which of the two profiles it took.
-echo "exec-in-sif: apptainer=$APPTAINER (via $APPTAINER_FROM)"
+echo "exec-in-sif: apptainer=$APPTAINER on $RUNNER_HOST"
 echo "exec-in-sif: sif=$SIF"
 echo "exec-in-sif: $GPFS_PROJECT $GPFS_STATE"
 echo "exec-in-sif: APPTAINER_TMPDIR=$APPTAINER_TMPDIR"
