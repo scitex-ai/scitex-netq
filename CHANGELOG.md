@@ -7,6 +7,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-09
+
+### Fixed
+
+- Qualify the local runners' Apptainer binaries by host. Both known distro versions are verified before execution.
+- The 0.1.0 tag failed release qualification and did not reach PyPI. This version uses a new tag.
+
 ## [0.1.0] - 2026-12-05
 
 ### Changed (before first release, to pass the ecosystem quality audit)
