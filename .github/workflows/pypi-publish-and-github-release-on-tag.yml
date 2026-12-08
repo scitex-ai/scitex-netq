@@ -145,9 +145,18 @@ jobs:
             dist/*.tar.gz
           if-no-files-found: error
 
+  authorize-publication:
+    needs: resolve
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Confirm manual publication from main
+        run: test "$GITHUB_EVENT_NAME" = workflow_dispatch && test "$GITHUB_REF" = refs/heads/main
+
   publish:
-    needs: [resolve, runner-admission, require-release-admission, build]
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.runner-admission.outputs.native_authorized == 'true'
+    needs: [resolve, runner-admission, require-release-admission, build, authorize-publication]
+    if: ${{ needs.runner-admission.outputs.native_authorized == 'true' }}
     runs-on: ${{ fromJSON(needs.runner-admission.outputs.runs_on) }}
     environment:
       name: pypi
@@ -193,7 +202,7 @@ jobs:
 
   release:
     needs: [resolve, runner-admission, require-release-admission, build, publish]
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.runner-admission.outputs.native_authorized == 'true'
+    if: ${{ needs.runner-admission.outputs.native_authorized == 'true' }}
     runs-on: ${{ fromJSON(needs.runner-admission.outputs.runs_on) }}
     permissions:
       contents: write
