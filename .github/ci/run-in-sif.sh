@@ -62,13 +62,12 @@ export PYTHONPATH="$TMPDIR/site:$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 # --target installs console scripts under site/bin; e2e tests use that entry point.
 export PATH="$VENV/bin:$TMPDIR/site/bin:$PATH"
 
-# Parallelise with pytest-xdist if available (no-op fallback to plain -q if
-# pytest-xdist isn't in scitex-netq's [dev] extras). Worker count: use ALL
-# cores (each matrix leg runs on its own dedicated self-hosted node, no
-# co-tenant). Floor 4.
+# Parallelise with pytest-xdist if available. Cap worker use on shared hosts.
 NPROC="$(nproc 2>/dev/null || echo 4)"
 WORKERS=$NPROC
-[ "$WORKERS" -lt 4 ] && WORKERS=4
+if [ "$WORKERS" -gt 4 ]; then
+    WORKERS=4
+fi
 echo "xdist workers=$WORKERS (nproc=$NPROC)"
 
 XDIST_ARGS=()

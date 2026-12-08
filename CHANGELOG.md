@@ -7,6 +7,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-09
+
+### Fixed
+
+- Use job-local runner scratch for the release container's temporary files and cap test workers on shared hosts.
+- The 0.1.1 tag failed release qualification when runner storage filled. It did not reach PyPI.
+
 ## [0.1.1] - 2026-12-09
 
 ### Fixed
