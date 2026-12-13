@@ -14,6 +14,20 @@ versions follow [Semantic Versioning](https://semver.org/).
   longer required; a dispatch from main re-runs the release of an
   existing tag.
 
+## [0.1.2] - 2026-12-09
+
+### Fixed
+
+- Use job-local runner scratch for the release container's temporary files and cap test workers on shared hosts.
+- The 0.1.1 tag failed release qualification when runner storage filled. It did not reach PyPI.
+
+## [0.1.1] - 2026-12-09
+
+### Fixed
+
+- Qualify the local runners' Apptainer binaries by host. Both known distro versions are verified before execution.
+- The 0.1.0 tag failed release qualification and did not reach PyPI. This version uses a new tag.
+
 ## [0.1.0] - 2026-12-05
 
 ### Changed (before first release, to pass the ecosystem quality audit)
