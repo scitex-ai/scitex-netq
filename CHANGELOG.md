@@ -7,6 +7,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Release: pushing a version tag `vX.Y.Z` on a commit already promoted to
+  main now publishes to PyPI. The tag must be on main and match the package
+  version, and the tests and build must pass before the trusted-publishing
+  (OIDC, `pypi` environment) job runs. A separate manual dispatch is no
+  longer required; a dispatch from main re-runs the release of an
+  existing tag.
+
 ## [0.1.0] - 2026-12-05
 
 ### Changed (before first release, to pass the ecosystem quality audit)
